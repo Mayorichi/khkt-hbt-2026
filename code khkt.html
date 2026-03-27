@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>STEM Toán 12 · 4 Mô hình Định lượng Tài chính</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #f4f9ff 0%, #eef2fa 100%);
+            color: #1a2c3e;
+            padding: 2rem 1.5rem;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .hero {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .title-section h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1b4d3e, #0f2b3d);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .badge {
+            background: rgba(44, 155, 119, 0.12);
+            backdrop-filter: blur(4px);
+            padding: 0.4rem 1rem;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #1e6b50;
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(8px);
+            padding: 0.8rem 1.2rem;
+            border-radius: 60px;
+            border: 1px solid rgba(44,155,119,0.2);
+            align-items: center;
+        }
+        .company-select {
+            background: white;
+            border: 1px solid #dce5ef;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            cursor: pointer;
+            outline: none;
+        }
+        .btn {
+            background: white;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #1e4663;
+            border: 1px solid #dce5ef;
+        }
+        .btn-primary {
+            background: #1b4d3e;
+            color: white;
+            border: none;
+            box-shadow: 0 4px 8px rgba(27,77,62,0.2);
+        }
+        .btn-primary:hover, .btn-outline:hover {
+            transform: translateY(-1px);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+            gap: 1.8rem;
+        }
+        .card {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 15px 35px -12px rgba(0,0,0,0.1);
+            transition: all 0.25s ease;
+            border: 1px solid rgba(255,255,255,0.6);
+            overflow: hidden;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            background: rgba(255,255,255,0.95);
+        }
+        .card-header {
+            padding: 1.2rem 1.8rem;
+            background: rgba(255,255,255,0.7);
+            border-bottom: 1px solid #eef2f8;
+        }
+        .card-header h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #1a3b4f;
+        }
+        .card-header h2 i { color: #2c9b77; }
+        .formula {
+            font-family: monospace;
+            background: #eef3fc;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            display: inline-block;
+            margin-top: 8px;
+            color: #1e5a47;
+        }
+        .card-body { padding: 1.5rem 1.8rem 1.8rem; }
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+            background: #fafcff;
+            padding: 0.2rem 0.8rem 0.2rem 1rem;
+            border-radius: 48px;
+            border: 1px solid #e2ecf3;
+            transition: 0.2s;
+        }
+        .input-group:focus-within {
+            border-color: #2c9b77;
+            box-shadow: 0 0 0 3px rgba(44,155,119,0.1);
+        }
+        .input-group label {
+            width: 140px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #2c5a6e;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .input-group input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 0.7rem 0.2rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            outline: none;
+        }
+        .result-area {
+            background: #eff7f2;
+            border-radius: 1.5rem;
+            padding: 1rem 1.2rem;
+            margin: 1.2rem 0 1rem;
+            border-left: 4px solid #2c9b77;
+        }
+        .result-line {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin: 0.5rem 0;
+        }
+        .result-label { font-weight: 700; color: #1f4e3f; }
+        .result-value {
+            font-family: monospace;
+            font-weight: 800;
+            background: #e2f0e8;
+            padding: 0.1rem 0.5rem;
+            border-radius: 20px;
+        }
+        .graph-container {
+            margin-top: 1.2rem;
+            background: white;
+            border-radius: 1.2rem;
+            padding: 0.6rem;
+            border: 1px solid #e2edf2;
+        }
+        .progress-bar-container {
+            background: #e2e8f0;
+            border-radius: 20px;
+            height: 28px;
+            width: 100%;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+        .progress-bar-fill {
+            background: linear-gradient(90deg, #2c9b77, #1b6e52);
+            width: 0%;
+            height: 100%;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+            transition: width 0.3s ease;
+        }
+        canvas { 
+            max-height: 190px; 
+            width: 100%; 
+        }
+        .math-note {
+            background: #f0f5fa;
+            padding: 0.8rem 1rem;
+            border-radius: 1.2rem;
+            font-size: 0.7rem;
+            color: #2d5a6e;
+            margin-top: 1rem;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        footer {
+            margin-top: 3rem;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #6b7c93;
+            border-top: 1px solid #dce3ec;
+            padding-top: 1.8rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        @media (max-width: 680px) {
+            body { padding: 1rem; }
+            .grid { grid-template-columns: 1fr; }
+            .input-group { flex-direction: column; background: transparent; padding: 0; border: none; gap: 4px; }
+            .input-group label { width: 100%; }
+            .toolbar { border-radius: 28px; justify-content: center; width: 100%; }
+            .hero { flex-direction: column; align-items: flex-start; }
+        }
+        .warning-text {
+            color: #d9534f;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <div class="title-section">
+            <h1><i class="fas fa-chart-line"></i> 4 Mô hình Định lượng</h1>
+            <div class="badge"><i class="fas fa-graduation-cap"></i> Toán 12 · Xác suất | Đạo hàm | Hàm số | Tỉ lệ</div>
+        </div>
+        <div class="toolbar">
+            <select id="companySelect" class="company-select">
+                <option value="apple">🍎 Apple (AAPL)</option>
+                <option value="microsoft">💻 Microsoft (MSFT)</option>
+                <option value="tesla">🚗 Tesla (TSLA)</option>
+                <option value="nvidia">🎮 NVIDIA (NVDA)</option>
+                <option value="amazon">📦 Amazon (AMZN)</option>
+            </select>
+            <button class="btn btn-outline" id="syncExp2Kelly"><i class="fas fa-arrow-right-arrow-left"></i> Expectancy → Kelly</button>
+            <button class="btn btn-outline" id="syncKelly2Exp"><i class="fas fa-exchange-alt"></i> Kelly → Expectancy</button>
+            <button class="btn btn-outline" id="resetDefault"><i class="fas fa-undo-alt"></i> Đặt lại mặc định</button>
+        </div>
+    </div>
+    <div class="grid">
+        <!-- Card 1: Expectancy -->
+        <div class="card">
+            <div class="card-header"><h2><i class="fas fa-dice-d6"></i> Expectancy · Kỳ vọng</h2><div class="formula">E = P(win)·W − P(loss)·L</div></div>
+            <div class="card-body">
+                <div class="input-group"><label><i class="fas fa-chart-simple"></i> P(win)</label><input type="number" id="expPwin" step="0.01" value="0.5"></div>
+                <div class="input-group"><label><i class="fas fa-arrow-up"></i> W (lãi TB)</label><input type="number" id="expW" step="0.01" value="0.2"></div>
+                <div class="input-group"><label><i class="fas fa-chart-simple"></i> P(loss)</label><input type="number" id="expPloss" step="0.01" value="0.5"></div>
+                <div class="input-group"><label><i class="fas fa-arrow-down"></i> L (lỗ TB)</label><input type="number" id="expL" step="0.01" value="0.1"></div>
+                <div class="result-area"><div class="result-line"><span class="result-label"><i class="fas fa-calculator"></i> Kỳ vọng E :</span><span class="result-value" id="expE">--</span></div><div class="result-line"><span class="result-label"><i class="fas fa-clipboard-list"></i> Đánh giá :</span><span class="result-value" id="expComment">--</span></div></div>
+                <div class="graph-container"><canvas id="expectChart"></canvas><p style="font-size:0.65rem; text-align:center;">Đóng góp của lãi và lỗ kỳ vọng</p></div>
+                <div class="math-note"><i class="fas fa-lightbulb"></i> Kỳ vọng toán học — nếu E > 0, chiến lược có lợi nhuận kỳ vọng dương.</div>
+            </div>
+        </div>
+        <!-- Card 2: Free Float -->
+        <div class="card">
+            <div class="card-header"><h2><i class="fas fa-chart-line"></i> Giá điều chỉnh Free Float</h2><div class="formula">P<sub>adj</sub> = P<sub>market</sub> × (FF<sub>cp</sub> / FF<sub>ngành</sub>)</div></div>
+            <div class="card-body">
+                <div class="input-group"><label><i class="fas fa-dollar-sign"></i> Giá thị trường</label><input type="number" id="ffPrice" step="0.1" value="50.0"></div>
+                <div class="input-group"><label><i class="fas fa-percent"></i> Free Float CP (%)</label><input type="number" id="ffVfs" step="0.1" value="85.0"></div>
+                <div class="input-group"><label><i class="fas fa-industry"></i> Free Float ngành (%)</label><input type="number" id="ffIndustry" step="0.1" value="90.0"></div>
+                <div class="result-area"><div class="result-line"><span class="result-label"><i class="fas fa-tag"></i> P<sub>adj</sub> :</span><span class="result-value" id="adjPrice">--</span></div><div class="result-line"><span class="result-label"><i class="fas fa-chart-line"></i> Chênh lệch :</span><span class="result-value" id="priceDiff">--</span></div></div>
+                <div class="graph-container"><canvas id="ffChart"></canvas><p style="font-size:0.65rem; text-align:center;">Giá thị trường vs Giá chuẩn thanh khoản</p></div>
+                <div class="math-note"><i class="fas fa-chart-simple"></i> Tỉ lệ thuận & hàm số bậc nhất — phản ánh rủi ro khan hiếm cổ phiếu.</div>
+            </div>
+        </div>
+        <!-- Card 3: Kelly (thanh tiến trình) -->
+        <div class="card">
+            <div class="card-header"><h2><i class="fas fa-chart-line"></i> Kelly Criterion · Tối ưu vốn</h2><div class="formula">f* = (p·b − q)/b , b = W/L</div></div>
+            <div class="card-body">
+                <div class="input-group"><label><i class="fas fa-chart-simple"></i> P(win)</label><input type="number" id="kellyP" step="0.01" value="0.5"></div>
+                <div class="input-group"><label><i class="fas fa-arrow-up"></i> W (lãi TB)</label><input type="number" id="kellyW" step="0.01" value="0.2"></div>
+                <div class="input-group"><label><i class="fas fa-arrow-down"></i> L (lỗ TB)</label><input type="number" id="kellyL" step="0.01" value="0.1"></div>
+                <div class="result-area">
+                    <div class="result-line"><span class="result-label"><i class="fas fa-percent"></i> f* Kelly :</span><span class="result-value" id="kellyF">--</span></div>
+                    <div class="result-line"><span class="result-label"><i class="fas fa-shield-alt"></i> Khuyến nghị :</span><span class="result-value" id="kellyAdvice">--</span></div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="kellyProgressBar">0%</div>
+                </div>
+                <div class="math-note"><i class="fas fa-calculator"></i> Ứng dụng đạo hàm tìm cực trị của hàm logarit – tối ưu tăng trưởng dài hạn. Thanh biểu diễn tỷ lệ vốn tối ưu f*.</div>
+            </div>
+        </div>
+        <!-- Card 4: Dòng tiền -->
+        <div class="card">
+            <div class="card-header"><h2><i class="fas fa-waveform"></i> Biến động giá theo dòng tiền</h2><div class="formula">ΔP% = λ × (NetFlow / (FF_shares × P))</div></div>
+            <div class="card-body">
+                <div class="input-group"><label><i class="fas fa-chart-pie"></i> Free Float Shares (tr)</label><input type="number" id="flowShares" step="1" value="500"></div>
+                <div class="input-group"><label><i class="fas fa-dollar-sign"></i> Giá hiện tại</label><input type="number" id="flowPrice" step="0.1" value="50.0"></div>
+                <div class="input-group"><label><i class="fas fa-gem"></i> λ (hệ số đầu cơ)</label><input type="number" id="lambda" step="0.1" value="1.0"></div>
+                <div class="input-group"><label><i class="fas fa-money-bill-wave"></i> NetFlow (triệu USD)</label><input type="number" id="netFlow" step="5" value="100"></div>
+                <div class="result-area"><div class="result-line"><span class="result-label"><i class="fas fa-charging-station"></i> ΔP% :</span><span class="result-value" id="deltaPercent">--</span></div><div class="result-line"><span class="result-label"><i class="fas fa-chart-line"></i> Giá dự kiến :</span><span class="result-value" id="newPrice">--</span></div></div>
+                <div class="graph-container"><canvas id="sensitivityChart"></canvas><p style="font-size:0.65rem; text-align:center;">Độ nhạy ΔP% theo NetFlow (triệu USD)</p></div>
+                <div class="math-note"><i class="fas fa-chart-line"></i> Hàm tuyến tính, tỉ lệ phần trăm — minh họa tác động thanh khoản khi free float nhỏ.</div>
+            </div>
+        </div>
+
+        <!-- Card 5: PHÂN TÍCH VỐN & QUẢN LÝ RỦI RO (MỚI) -->
+        <div class="card">
+            <div class="card-header"><h2><i class="fas fa-coins"></i> Phân tích vốn & Quản lý rủi ro</h2><div class="formula">Vốn đầu tư = Vốn tổng × % rủi ro</div></div>
+            <div class="card-body">
+                <div class="input-group"><label><i class="fas fa-dollar-sign"></i> Tổng vốn (USD)</label><input type="number" id="totalCapital" step="1000" value="10000"></div>
+                <div class="input-group"><label><i class="fas fa-chart-line"></i> % vốn sử dụng / giao dịch</label><input type="number" id="riskPercent" step="5" value="100"> <span class="unit">%</span></div>
+                <div class="result-area">
+                    <div class="result-line"><span class="result-label"><i class="fas fa-chart-pie"></i> Vốn thực tế mỗi giao dịch :</span><span class="result-value" id="actualTradeCapital">--</span></div>
+                    <div class="result-line"><span class="result-label"><i class="fas fa-star-of-life"></i> Vốn tối ưu (Kelly) :</span><span class="result-value" id="optimalCapitalKelly">--</span></div>
+                    <div class="result-line"><span class="result-label"><i class="fas fa-chart-line"></i> Lợi nhuận kỳ vọng (E) :</span><span class="result-value" id="expectedProfitPerTrade">--</span></div>
+                    <div class="result-line"><span class="result-label"><i class="fas fa-exclamation-triangle"></i> Cảnh báo rủi ro :</span><span class="result-value" id="riskWarning">--</span></div>
+                </div>
+                <div class="math-note"><i class="fas fa-chart-simple"></i> Công thức: Lợi nhuận kỳ vọng = Vốn giao dịch × E. Tỷ lệ Kelly cho biết mức vốn tối ưu để tối đa hóa tăng trưởng dài hạn. Không nên vượt quá Kelly để tránh rủi ro cháy tài khoản.</div>
+            </div>
+        </div>
+    </div>
+    <footer><span><i class="fas fa-chalkboard-user"></i> STEM · Toán 12: Xác suất, đạo hàm, logarit, tỉ lệ</span><span><i class="fas fa-chart-simple"></i> Đồ thị động trực quan</span></footer>
+</div>
+
+<script>
+    // ==================== THƯ VIỆN TỐI ƯU ====================
+    class FinanceModels {
+        constructor() {
+            this.charts = {};
+            this.updateTimer = null;
+            this.initCharts();
+            this.bindEvents();
+            this.setDefaultValues();
+        }
+
+        initCharts() {
+            // Expectancy bar chart
+            this.charts.expect = new Chart(document.getElementById('expectChart'), {
+                type: 'bar',
+                data: { labels: ['Đóng góp lãi kỳ vọng', 'Đóng góp lỗ kỳ vọng'], datasets: [{ label: 'Giá trị', data: [0,0], backgroundColor: ['#2c9b77', '#e67e22'], borderRadius: 10 }] },
+                options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } } }
+            });
+            // Free float bar chart
+            this.charts.ff = new Chart(document.getElementById('ffChart'), {
+                type: 'bar',
+                data: { labels: ['Giá thị trường', 'P_adj (theo FF)'], datasets: [{ label: 'USD', data: [0,0], backgroundColor: ['#1e4663', '#2c9b77'] }] },
+                options: { responsive: true }
+            });
+            // Sensitivity chart
+            this.charts.sensitivity = new Chart(document.getElementById('sensitivityChart'), {
+                type: 'line',
+                data: { labels: [], datasets: [{ label: 'ΔP%', data: [], borderColor: '#e6a017', fill: false, tension: 0.1 }] },
+                options: { responsive: true, scales: { x: { title: { display: true, text: 'NetFlow (triệu USD)' } }, y: { title: { display: true, text: 'Biến động giá (%)' } } } }
+            });
+        }
+
+        // Cập nhật Expectancy
+        updateExpectancy() {
+            const pWin = parseFloat(document.getElementById('expPwin').value) || 0;
+            const win = parseFloat(document.getElementById('expW').value) || 0;
+            const pLoss = parseFloat(document.getElementById('expPloss').value) || 0;
+            const loss = parseFloat(document.getElementById('expL').value) || 0;
+            const pos = pWin * win;
+            const neg = pLoss * loss;
+            const E = pos - neg;
+            document.getElementById('expE').innerText = E.toFixed(5);
+            document.getElementById('expComment').innerText = E > 0 ? '✅ Kỳ vọng dương → có lãi dài hạn' : (E === 0 ? '⚖️ Hòa vốn kỳ vọng' : '⚠️ Kỳ vọng âm, cần điều chỉnh');
+            this.charts.expect.data.datasets[0].data = [pos, neg];
+            this.charts.expect.update();
+            return E; // trả về để dùng trong card vốn
+        }
+
+        // Cập nhật Free Float
+        updateFreeFloat() {
+            const market = parseFloat(document.getElementById('ffPrice').value) || 0;
+            const ffV = parseFloat(document.getElementById('ffVfs').value) || 0;
+            const ffI = parseFloat(document.getElementById('ffIndustry').value) || 1;
+            const pAdj = (ffI > 0) ? market * (ffV / ffI) : 0;
+            document.getElementById('adjPrice').innerHTML = pAdj.toFixed(4) + ' USD';
+            const gap = ((market - pAdj) / (pAdj === 0 ? 1 : pAdj)) * 100;
+            document.getElementById('priceDiff').innerHTML = market > pAdj ? `Giá cao hơn ${gap.toFixed(1)}% so P_adj` : `Giá thấp hơn ${Math.abs(gap).toFixed(1)}% so P_adj`;
+            this.charts.ff.data.datasets[0].data = [market, pAdj];
+            this.charts.ff.update();
+        }
+
+        // Cập nhật Kelly (tính f* và cập nhật thanh tiến trình)
+        updateKelly() {
+            let p = parseFloat(document.getElementById('kellyP').value);
+            let W = parseFloat(document.getElementById('kellyW').value);
+            let L = parseFloat(document.getElementById('kellyL').value);
+            if (isNaN(p)) p = 0.5;
+            if (isNaN(W)) W = 0.2;
+            if (isNaN(L)) L = 0.1;
+            p = Math.min(Math.max(p, 0.01), 0.99);
+            W = Math.max(W, 0.01);
+            L = Math.max(L, 0.01);
+            const b = W / L;
+            const q = 1 - p;
+            let fStar = (p * b - q) / b;
+            fStar = Math.min(Math.max(fStar, 0), 1);
+            const percent = (fStar * 100).toFixed(2);
+            document.getElementById('kellyF').innerHTML = percent + '%';
+            let advice = '';
+            if (fStar <= 0.01) advice = '❌ Không nên giao dịch (Kelly âm hoặc quá thấp)';
+            else if (fStar < 0.1) advice = '⚠️ Tỷ lệ rất nhỏ (<10%) chỉ nên dùng tối đa 10% vốn';
+            else if (fStar < 0.25) advice = '📉 Tỷ lệ an toàn dưới 25%, giảm một nửa để an toàn';
+            else advice = '✅ Kelly cho phép tỷ lệ khá, nhưng cần cẩn trọng với biến động';
+            document.getElementById('kellyAdvice').innerText = advice;
+
+            const progressBar = document.getElementById('kellyProgressBar');
+            progressBar.style.width = (fStar * 100) + '%';
+            progressBar.textContent = percent + '%';
+            if (fStar < 0.05) progressBar.style.justifyContent = 'flex-start';
+            else progressBar.style.justifyContent = 'flex-end';
+
+            return fStar; // trả về để dùng trong card vốn
+        }
+
+        // Cập nhật dòng tiền
+        updateFlow() {
+            const shares = parseFloat(document.getElementById('flowShares').value) || 1;
+            const price = parseFloat(document.getElementById('flowPrice').value) || 1;
+            const lambda = parseFloat(document.getElementById('lambda').value) || 1;
+            const netFlow = parseFloat(document.getElementById('netFlow').value) || 0;
+            const floatCap = shares * 1e6 * price;
+            const deltaRaw = floatCap > 0 ? (netFlow * 1e6) / floatCap : 0;
+            const deltaPct = lambda * deltaRaw * 100;
+            const newPrice = price * (1 + deltaRaw * lambda);
+            document.getElementById('deltaPercent').innerHTML = (deltaPct >= 0 ? '+' : '') + deltaPct.toFixed(2) + '%';
+            document.getElementById('newPrice').innerHTML = newPrice.toFixed(4) + ' USD';
+
+            const flows = [];
+            const deltas = [];
+            for (let f = -200; f <= 200; f += 10) {
+                const raw = floatCap > 0 ? (f * 1e6) / floatCap : 0;
+                flows.push(f);
+                deltas.push(lambda * raw * 100);
+            }
+            this.charts.sensitivity.data.labels = flows;
+            this.charts.sensitivity.data.datasets[0].data = deltas;
+            this.charts.sensitivity.update();
+        }
+
+        // Cập nhật toàn bộ (gộp để tránh render quá nhiều)
+        updateAll() {
+            if (this.updateTimer) cancelAnimationFrame(this.updateTimer);
+            this.updateTimer = requestAnimationFrame(() => {
+                const E = this.updateExpectancy();
+                const fStar = this.updateKelly();
+                this.updateFreeFloat();
+                this.updateFlow();
+                this.updateCapitalAnalysis(E, fStar);
+            });
+        }
+
+        // Card vốn mới
+        updateCapitalAnalysis(E, fStar) {
+            const totalCapital = parseFloat(document.getElementById('totalCapital').value) || 0;
+            const riskPercent = parseFloat(document.getElementById('riskPercent').value) || 0;
+            const tradeCapital = totalCapital * (riskPercent / 100);
+            const optimalCapital = totalCapital * fStar;
+            const expectedProfit = tradeCapital * E;
+
+            document.getElementById('actualTradeCapital').innerHTML = tradeCapital.toFixed(2) + ' USD';
+            document.getElementById('optimalCapitalKelly').innerHTML = optimalCapital.toFixed(2) + ' USD';
+            document.getElementById('expectedProfitPerTrade').innerHTML = (expectedProfit >= 0 ? '+' : '') + expectedProfit.toFixed(2) + ' USD';
+
+            let warning = '';
+            if (fStar > 0 && riskPercent > fStar * 100 + 1) {
+                warning = `⚠️ Cảnh báo: % vốn sử dụng (${riskPercent}%) vượt quá khuyến nghị Kelly (${(fStar*100).toFixed(1)}%). Rủi ro cháy tài khoản cao!`;
+            } else if (E <= 0) {
+                warning = '❌ Kỳ vọng âm hoặc bằng 0 → không nên giao dịch.';
+            } else {
+                warning = '✅ Tỷ lệ vốn an toàn, kỳ vọng dương.';
+            }
+            document.getElementById('riskWarning').innerHTML = warning;
+        }
+
+        // Đồng bộ dữ liệu giữa Expectancy và Kelly
+        syncExpToKelly() {
+            document.getElementById('kellyP').value = document.getElementById('expPwin').value;
+            document.getElementById('kellyW').value = document.getElementById('expW').value;
+            document.getElementById('kellyL').value = document.getElementById('expL').value;
+            this.updateAll();
+        }
+        syncKellyToExp() {
+            document.getElementById('expPwin').value = document.getElementById('kellyP').value;
+            document.getElementById('expW').value = document.getElementById('kellyW').value;
+            document.getElementById('expL').value = document.getElementById('kellyL').value;
+            this.updateAll();
+        }
+
+        // Dữ liệu mẫu cho các công ty lớn
+        loadCompanyPreset(company) {
+            const presets = {
+                apple: { expPwin: 0.52, expW: 0.18, expPloss: 0.48, expL: 0.09, ffPrice: 175, ffVfs: 99.5, ffIndustry: 95, flowShares: 15400, flowPrice: 175, lambda: 0.5, netFlow: 500 },
+                microsoft: { expPwin: 0.54, expW: 0.2, expPloss: 0.46, expL: 0.09, ffPrice: 420, ffVfs: 99.8, ffIndustry: 95, flowShares: 7430, flowPrice: 420, lambda: 0.5, netFlow: 600 },
+                tesla: { expPwin: 0.44, expW: 0.28, expPloss: 0.56, expL: 0.14, ffPrice: 175, ffVfs: 85, ffIndustry: 90, flowShares: 3180, flowPrice: 175, lambda: 1.2, netFlow: 300 },
+                nvidia: { expPwin: 0.46, expW: 0.26, expPloss: 0.54, expL: 0.12, ffPrice: 900, ffVfs: 92, ffIndustry: 90, flowShares: 2470, flowPrice: 900, lambda: 1.0, netFlow: 400 },
+                amazon: { expPwin: 0.48, expW: 0.22, expPloss: 0.52, expL: 0.1, ffPrice: 180, ffVfs: 98, ffIndustry: 95, flowShares: 10400, flowPrice: 180, lambda: 0.7, netFlow: 550 }
+            };
+            const data = presets[company];
+            if (!data) return;
+
+            document.getElementById('expPwin').value = data.expPwin;
+            document.getElementById('expW').value = data.expW;
+            document.getElementById('expPloss').value = data.expPloss;
+            document.getElementById('expL').value = data.expL;
+            document.getElementById('ffPrice').value = data.ffPrice;
+            document.getElementById('ffVfs').value = data.ffVfs;
+            document.getElementById('ffIndustry').value = data.ffIndustry;
+            document.getElementById('kellyP').value = data.expPwin;
+            document.getElementById('kellyW').value = data.expW;
+            document.getElementById('kellyL').value = data.expL;
+            document.getElementById('flowShares').value = data.flowShares;
+            document.getElementById('flowPrice').value = data.flowPrice;
+            document.getElementById('lambda').value = data.lambda;
+            document.getElementById('netFlow').value = data.netFlow;
+            this.updateAll();
+        }
+
+        setDefaultValues() {
+            document.getElementById('expPwin').value = 0.5;
+            document.getElementById('expW').value = 0.2;
+            document.getElementById('expPloss').value = 0.5;
+            document.getElementById('expL').value = 0.1;
+            document.getElementById('ffPrice').value = 50;
+            document.getElementById('ffVfs').value = 85;
+            document.getElementById('ffIndustry').value = 90;
+            document.getElementById('kellyP').value = 0.5;
+            document.getElementById('kellyW').value = 0.2;
+            document.getElementById('kellyL').value = 0.1;
+            document.getElementById('flowShares').value = 500;
+            document.getElementById('flowPrice').value = 50;
+            document.getElementById('lambda').value = 1.0;
+            document.getElementById('netFlow').value = 100;
+            document.getElementById('totalCapital').value = 10000;
+            document.getElementById('riskPercent').value = 100;
+            this.updateAll();
+        }
+
+        bindEvents() {
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(inp => inp.addEventListener('input', () => this.updateAll()));
+            document.getElementById('syncExp2Kelly').addEventListener('click', () => this.syncExpToKelly());
+            document.getElementById('syncKelly2Exp').addEventListener('click', () => this.syncKellyToExp());
+            document.getElementById('resetDefault').addEventListener('click', () => this.setDefaultValues());
+            document.getElementById('companySelect').addEventListener('change', (e) => this.loadCompanyPreset(e.target.value));
+        }
+    }
+
+    // Khởi chạy
+    const app = new FinanceModels();
+</script>
+</body>
+</html>
